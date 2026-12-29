@@ -90,7 +90,7 @@ html {
   margin: 0;
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  color: var(--text-inverse);
+  color: #000000;
   background: var(--primary);
   border: var(--neo-border-width) solid var(--border);
   padding: 8px 24px;
