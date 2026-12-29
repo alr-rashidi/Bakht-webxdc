@@ -332,43 +332,45 @@
     numHint.textContent = "";
 
     const [a, b] = r;
-    const finalValue = String(
-      randInt(a, b, Number(numDisplay.innerText)),
-    ).padStart(numMax.value.length, "0");
-    const totalDur = 3200;
+    const range = b - a;
+    const padLen = numMax.value.length;
+    const finalNum = randInt(a, b, Number(numDisplay.innerText));
+    const finalValue = String(finalNum).padStart(padLen, "0");
+    // Fast phase: count from min to max, repeated a random number of times.
+    // Slow phase: count from min up to the final number with ease-out.
+    const cycles = 2 + Math.floor(Math.random() * 3); // 2, 3 or 4
+    const fastDur = 1600;
+    const slowDur = 1700;
+    const totalDur = fastDur + slowDur;
+    const updateEvery = 45;
     const t0 = performance.now();
-    // interval starts fast (~60ms) then slows to ~500ms
-    const startInterval = 20;
-    const endInterval = 520;
     let last = t0;
-    let currentInterval = startInterval;
 
     numDisplay.style.opacity = "0.35";
 
     function tick(now) {
       const elapsed = now - t0;
-      const p = Math.min(1, elapsed / totalDur);
-      // ease-out for interval growth
-      const eased = 1 - Math.pow(1 - p, 2.2);
-      currentInterval = startInterval + (endInterval - startInterval) * eased;
-      // opacity ramps from 0.35 → 1
-      numDisplay.style.opacity = String(0.35 + 0.65 * eased);
-
       if (elapsed >= totalDur) {
-        numDisplay.textContent = String(finalValue);
+        numDisplay.textContent = finalValue;
         numDisplay.style.opacity = "1";
         finishPick(finalValue, a, b);
         return;
       }
-      if (now - last >= currentInterval) {
-        last = now;
-        // avoid showing the final value early
-        let v = String(randInt(a, b, Number(numDisplay.innerText))).padStart(
-          numMax.value.length,
-          "0",
-        );
-        if (v === finalValue && b - a > 0) v = v === a ? b : a;
-        numDisplay.textContent = String(v);
+      if (elapsed < fastDur) {
+        const p = elapsed / fastDur;
+        numDisplay.style.opacity = String(0.35 + 0.35 * p);
+        if (now - last >= updateEvery) {
+          last = now;
+          const cyclePos = (p * cycles) % 1;
+          const v = a + Math.floor(cyclePos * range);
+          numDisplay.textContent = String(v).padStart(padLen, "0");
+        }
+      } else {
+        const p = (elapsed - fastDur) / slowDur;
+        numDisplay.style.opacity = String(0.7 + 0.3 * p);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const v = a + Math.floor(eased * (finalNum - a));
+        numDisplay.textContent = String(v).padStart(padLen, "0");
       }
       requestAnimationFrame(tick);
     }
