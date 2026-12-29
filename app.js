@@ -71,6 +71,15 @@
   const sendChat = document.getElementById("send-chat");
   const sendRow = document.getElementById("send-row");
 
+  const OPTIONS_KEY = "bakht_options";
+  const MIN_KEY = "bakht_num_min";
+  const MAX_KEY = "bakht_num_max";
+
+  try {
+    const savedOptions = localStorage.getItem(OPTIONS_KEY);
+    if (savedOptions !== null) textarea.value = savedOptions;
+  } catch (e) {}
+
   let options = [];
   let angle = 0;
   let spinning = false;
@@ -157,6 +166,9 @@
 
   function onOptionsChanged() {
     options = parseOptions();
+    try {
+      localStorage.setItem(OPTIONS_KEY, textarea.value);
+    } catch (e) {}
     draw();
     updateSpinEnabled();
   }
@@ -286,8 +298,27 @@
       numHint.textContent = t("invalid_range");
     } else numHint.classList.add("hide");
   }
-  numMin.addEventListener("input", updatePickEnabled);
-  numMax.addEventListener("input", updatePickEnabled);
+  try {
+    const savedMin = localStorage.getItem(MIN_KEY);
+    const savedMax = localStorage.getItem(MAX_KEY);
+    if (savedMin !== null) numMin.value = savedMin;
+    if (savedMax !== null) numMax.value = savedMax;
+  } catch (e) {}
+
+  function saveRange() {
+    try {
+      localStorage.setItem(MIN_KEY, numMin.value);
+      localStorage.setItem(MAX_KEY, numMax.value);
+    } catch (e) {}
+  }
+  numMin.addEventListener("input", () => {
+    updatePickEnabled();
+    saveRange();
+  });
+  numMax.addEventListener("input", () => {
+    updatePickEnabled();
+    saveRange();
+  });
 
   function pickNumber() {
     const r = validRange();
@@ -349,6 +380,7 @@
     picking = false;
     numMin.disabled = false;
     numMax.disabled = false;
+    saveRange();
     sendChat.disabled = false;
     sendRow.classList.remove("disabled");
     updatePickEnabled();
@@ -401,6 +433,7 @@
     if (sharedPayload.kind === "number") {
       numMin.value = String(sharedPayload.min);
       numMax.value = String(sharedPayload.max);
+      saveRange();
       setMode("number");
       updatePickEnabled();
     } else {
