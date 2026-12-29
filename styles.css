@@ -58,7 +58,7 @@ body {
 }
 
 html {
-  background-image: radial-gradient(var(--border) 1px, gray 1px);
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
   background-size: 24px 24px;
   background-position: -19px -19px;
   background-color: var(--bg);
